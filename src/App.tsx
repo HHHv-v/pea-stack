@@ -45,6 +45,7 @@ import {
   shareScore,
   showRewardedAd,
   submitScore,
+  launchedToPlay,
 } from "./platform/toss";
 import { initOneStore } from "./platform/onestore";
 
@@ -324,6 +325,15 @@ export default function App() {
       }),
     [],
   );
+
+  /* 프로모션 등 `?start=1`로 들어오면 기록을 불러온 뒤 시작 화면 없이 바로 게임을 시작해요(한 번만) */
+  const autoStartedRef = useRef(false);
+  useEffect(() => {
+    if (!progress || autoStartedRef.current) return;
+    autoStartedRef.current = true;
+    if (launchedToPlay() && screenRef.current === "home") start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progress]);
 
   const start = () => {
     const game = gameRef.current;
