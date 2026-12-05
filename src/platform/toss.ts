@@ -14,6 +14,7 @@ import {
   Share,
   Storage,
   User,
+  getSchemeUri,
   graniteEvent,
   loadFullScreenAd,
   showFullScreenAd,
@@ -207,6 +208,22 @@ export function safeAreaTop(): number {
   } catch {
     return 0;
   }
+}
+
+/**
+ * 바로 게임을 시작하라는 진입 주소인지 확인해요.
+ * 프로모션처럼 `intoss://pea-stack?start=1`(또는 `/play`)로 들어오면 시작 화면을 건너뛰어요.
+ * 토스 밖(웹·PWA)에서는 페이지 주소의 `?start=1`을 봐요.
+ */
+export function launchedToPlay(): boolean {
+  const urls: string[] = [location.href];
+  try {
+    const scheme = getSchemeUri();
+    if (scheme) urls.push(scheme);
+  } catch {
+    /* 토스 앱 밖 */
+  }
+  return urls.some((u) => /[?&]start=1(&|#|$)/.test(u) || /\/play\/?([?#]|$)/.test(u));
 }
 
 /** 플레이 중에는 화면이 꺼지지 않게 해요. 상태가 바뀔 때만 불러요. */
